@@ -1,0 +1,99 @@
+HTML Conversion Fix - Complete Summary
+======================================
+
+## Problem Identified
+The Telegram bot was throwing `TelegramBadRequest` errors when users tried commands like `/start`:
+- Error: "can't parse entities: Can't find end of the entity starting at byte offset 320"
+- Root cause: Markdown formatting with special characters (*_[]() etc) not properly escaped or conflicting
+
+## Solution Implemented
+Complete conversion from Markdown format to HTML format for all Telegram messages
+
+## Files Modified
+
+### 1. src/bot.py (15 changes)
+**Parse mode conversions (all message.answer() calls):**
+- cmd_start() - Use parse_mode="HTML"
+- cmd_help() - Use parse_mode="HTML"  
+- cmd_set_max_price() - Error messages with parse_mode="HTML"
+- cmd_active_deals() - Error and deals list with parse_mode="HTML"
+- cmd_ad_details() - Ad details display with parse_mode="HTML"
+- cmd_ignore_ad() - Error messages with parse_mode="HTML"
+- cmd_stats() - Stats display with parse_mode="HTML"
+- monitor_annunci() - Alert messages with parse_mode="HTML"
+- cmd_show_preferences() - Preferences display with parse_mode="HTML"
+
+**Total: 15 instances of parse_mode="HTML"**
+
+### 2. src/notifier.py (6 message formatters updated)
+
+**format_deal_alert()** - Deal notifications
+- Changed: `*Bold*` → `<b>Bold</b>`
+- Changed: `_italic_` → `<i>italic</i>`
+- Changed: `[link](url)` → `<a href="url">link</a>`
+
+**format_deals_list()** - List of active deals
+- Changed: `*Title*` → `<b>Title</b>`
+- Changed: `/command` → `<code>/command</code>`
+- Changed: `_italic_` → `<i>italic</i>`
+
+**format_setup_start()** - Welcome message
+- Changed: `*Bold*` → `<b>Bold</b>`
+- Changed: `/command` → `<code>/command</code>`
+
+**format_help()** - Help message
+- Changed: `*Bold*` → `<b>Bold</b>`
+- Changed: `/command` → `<code>/command</code>`
+
+**format_preferences()** - User preferences display
+- Changed: `*Bold*` → `<b>Bold</b>`
+- Changed: `/command` → `<code>/command</code>`
+
+**format_ad_details()** - Full ad information
+- Changed: `*Bold*` → `<b>Bold</b>`
+- Changed: `_italic_` → `<i>italic</i>`
+- Changed: `[link](url)` → `<a href="url">link</a>`
+
+**format_error()** - Error messages
+- Changed: `*Bold*` → `<b>Bold</b>`
+- Changed: `/command` → `<code>/command</code>`
+
+**Additional:** Added `escape_markdown()` function for future Markdown V2 support
+
+## HTML Tags Used
+- `<b>text</b>` - Bold
+- `<i>text</i>` - Italic
+- `<code>text</code>` - Monospace code/commands
+- `<a href="url">text</a>` - Links
+- `<u>text</u>` - Underline (available but not used)
+- `<s>text</s>` - Strikethrough (available but not used)
+
+## Why HTML Over Markdown?
+1. **More forgiving parser** - HTML entities are simpler to parse
+2. **Fewer escaping issues** - Less special character conflicts
+3. **Better compatibility** - Works consistently across Telegram clients
+4. **Cleaner formatting** - No need to escape characters like ( ) and . 
+
+## Testing Recommendations
+Test the following commands to verify fix:
+```
+/start          - Welcome message with setup options
+/help           - List of commands
+/deals_attivi   - Show active deals
+/dettagli ID    - Show ad details
+/mostra_preferenze - Show user preferences  
+/stats          - Show statistics
+```
+
+## Verification Results
+✅ bot.py: 15 parse_mode="HTML" instances verified
+✅ notifier.py: All 6 message formatters converted to HTML tags
+✅ Python syntax: No errors (py_compile validation passed)
+✅ Conversion Status: COMPLETE
+
+## Files Changed Summary
+- src/bot.py: 8 sections modified (parse_mode updates)
+- src/notifier.py: 7 method updates (HTML tag conversions)
+- verify_html_conversion.py: New verification script created
+
+Total changes: 15 locations in bot.py, 7 formatter functions in notifier.py

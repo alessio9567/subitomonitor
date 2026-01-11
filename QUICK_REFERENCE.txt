@@ -1,0 +1,140 @@
+QUICK REFERENCE - Raspberry Pi Deployment & Scheduler
+=====================================================
+
+## DEPLOYMENT - 5 STEPS
+
+1. SSH into Pi
+   ssh pi@<ip_address>
+
+2. Clone & enter directory
+   git clone <repo_url>
+   cd subitomonitor
+
+3. Make script executable & run
+   chmod +x install_rpi.sh
+   ./install_rpi.sh
+
+4. Configure API keys
+   nano /home/pi/subitomonitor/.env
+   (Add TELEGRAM_BOT_TOKEN and XAI_API_KEY)
+
+5. Start service
+   sudo systemctl start affari_bot
+   sudo systemctl status affari_bot
+
+---
+
+## SCHEDULER - HOW IT WORKS
+
+┌─────────────────────────────────────┐
+│  Every Day at 8:00 AM (configurable)│
+└──────────────┬──────────────────────┘
+               │
+               ├─ Fetch active users
+               ├─ Scrape Subito.it (30 ads max)
+               ├─ Evaluate each ad with Grok AI
+               ├─ Identify deals (≥10% discount)
+               ├─ Send alerts to interested users
+               └─ Log all activity
+
+Configuration (.env):
+  SCRAPING_HOUR=8
+  SCRAPING_MINUTE=0
+
+---
+
+## DAILY MANAGEMENT COMMANDS
+
+View status:
+  sudo systemctl status affari_bot
+
+View logs (real-time):
+  tail -f /var/log/subitomonitor.log
+
+Start/Stop:
+  sudo systemctl start affari_bot
+  sudo systemctl stop affari_bot
+  sudo systemctl restart affari_bot
+
+Check memory usage:
+  free -h
+
+View last 100 log lines:
+  sudo journalctl -u affari_bot -n 100
+
+---
+
+## SCHEDULER FEATURES
+
+✓ Runs automatically once per day
+✓ Non-blocking (bot responds to users while monitoring)
+✓ Async processing (efficient)
+✓ Error handling & logging
+✓ Rate limiting (5-10 sec delays)
+✓ robots.txt compliant
+✓ Database persistence
+✓ User notification system
+
+---
+
+## CONFIGURE MONITORING TIME
+
+Edit .env:
+  nano /home/pi/subitomonitor/.env
+
+Examples:
+  SCRAPING_HOUR=8    SCRAPING_MINUTE=0    → 8:00 AM
+  SCRAPING_HOUR=14   SCRAPING_MINUTE=30   → 2:30 PM
+  SCRAPING_HOUR=23   SCRAPING_MINUTE=59   → 11:59 PM
+
+Restart to apply:
+  sudo systemctl restart affari_bot
+
+---
+
+## MONITORING RESOURCES
+
+Memory target: <100MB
+  Monitor: free -h
+  Reduce if needed: Lower MAX_ADS_PER_BATCH in config.py
+
+Logs location: /var/log/subitomonitor.log
+Database location: /home/pi/subitomonitor/affari_bot.db
+
+---
+
+## TROUBLESHOOTING
+
+Bot won't start?
+  sudo systemctl status affari_bot
+  tail -50 /var/log/subitomonitor.log
+  cat /home/pi/subitomonitor/.env
+
+Scheduler not running?
+  grep "Scheduler" /var/log/subitomonitor.log
+  date (verify system time)
+
+API errors?
+  Check .env credentials
+  sudo systemctl restart affari_bot
+
+---
+
+## AUTO-START ON BOOT
+
+Already enabled by install script.
+
+To verify:
+  sudo systemctl is-enabled affari_bot
+
+To disable:
+  sudo systemctl disable affari_bot
+
+---
+
+## USEFUL LINKS
+
+View full logs: sudo journalctl -u affari_bot -f
+SSH performance: ssh -v pi@<ip> (verbose)
+Systemd manual: man systemctl
+Check errors: grep "ERROR" /var/log/subitomonitor.log
